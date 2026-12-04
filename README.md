@@ -45,8 +45,8 @@ Data is sourced from the [Bureau of Labor Statistics](https://www.bls.gov/) (BLS
 
 ### Prerequisites
 
-- Node.js 24 (see `.nvmrc`); use the same version for Cloudflare Pages builds
-- pnpm (v10+) - This project uses pnpm as its package manager
+- Node.js (version pinned in `.nvmrc`); use the same version for Cloudflare Pages builds
+- pnpm (version pinned in `package.json`)
 
 ### Getting Started
 
@@ -72,6 +72,28 @@ pnpm run test:build
 ```
 
 The site is statically generated into `dist/`; no server adapter is required for Cloudflare Pages.
+
+### CI without AI-provider requests
+
+GitHub Actions runs these commands on pull requests and pushes to `main`:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run check
+pnpm test
+pnpm run build:fixtures
+pnpm run test:build:fixtures
+```
+
+CI uses the pinned Node/pnpm versions, read-only repository permissions, dependency caching, and cancellation of superseded runs. It receives no AI credentials and does not run live analysis reviews.
+
+`pnpm test` blocks outgoing fetch and socket connections; existing SDK tests supply mock responses. Unexpected network attempts fail the process even when application error handling catches them.
+
+`build:fixtures` explicitly preloads synthetic goods, all five regions' price histories, and cited SDK responses for eggs, apples, and electricity across two categories. It exercises the normal production analysis and rendering path without contacting external services or relying on local response caches. Local API keys are replaced with dummy values for this process. Unknown requests fail the build rather than silently producing fallback pages.
+
+Fixture output goes to `dist-fixtures/`, leaving `dist/` alone. Generated-page tests verify every fixture route, reports, citation passages, the returned model, social previews, and React assets. These checks do not assess live model quality or browser interactions.
+
+**Do not deploy `dist-fixtures/`.** The ordinary `pnpm run build` is unchanged: it uses live data and generates fresh AI analysis, which can incur provider charges. Existing deployment-provider settings are not changed by this workflow.
 
 ### Price Analysis
 
