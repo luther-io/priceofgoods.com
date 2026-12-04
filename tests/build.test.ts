@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import sharp from "sharp";
 
-const outputDirectory = path.resolve("dist");
+const outputDirectory = path.resolve(process.env.BUILD_OUTPUT_DIRECTORY ?? "dist");
 
 async function builtPages() {
   const entries = await readdir(outputDirectory, { recursive: true, withFileTypes: true });

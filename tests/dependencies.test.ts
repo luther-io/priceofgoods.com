@@ -36,7 +36,7 @@ test("installed dependency copies meet the security baseline", () => {
     optionalDependencies?: Record<string, Dependency>;
   }
   const projects: Dependency[] = JSON.parse(
-    execFileSync("pnpm", ["list", "--depth", "Infinity", "--json"], {
+    execFileSync(process.env.npm_execpath ?? "pnpm", ["list", "--depth", "Infinity", "--json"], {
       encoding: "utf8",
       maxBuffer: 16 * 1024 * 1024,
     }),
